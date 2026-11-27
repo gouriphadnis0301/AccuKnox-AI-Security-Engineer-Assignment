@@ -1,0 +1,39 @@
+
+import requests
+import matplotlib.pyplot as plt
+
+# Get student data from API
+
+url = "https://dummyjson.com/users"
+response = requests.get(url)
+data = response.json()
+
+names = []
+averages = []
+
+# Calculate average score of each student
+
+for student in data["students"]:
+   name = student["name"]
+
+   # Sample scores for demonstration
+   scores = [
+       student["scores"]
+   ]
+
+   average = sum(scores) / len(scores)
+
+   names.append(name)
+   averages.append(average)
+
+   print("Student:", name)
+   print("Average Score:", round(average, 2))
+
+# Display bar chart
+plt.bar(names[:10], averages[:10])
+plt.xlabel("Students")
+plt.ylabel("Average Score")
+plt.title("Average Scores of Students")
+plt.xticks(rotation=45)
+plt.tight_layout()
+plt.show()

@@ -1,0 +1,50 @@
+
+import requests
+import sqlite3
+
+# Fetch book data from API
+url = "https://openlibrary.org/search.json?q=python&limit=10"
+response = requests.get(url)
+books = response.json()
+
+# Create database connection
+con = sqlite3.connect("books.db")
+cur = con.cursor()
+
+# Create table
+cur.execute("""
+CREATE TABLE IF NOT EXISTS books (
+   title TEXT,
+   author TEXT,
+   year INTEGER
+)
+""")
+
+# Insert book details into database
+for book in books["docs"]:
+   title = book.get("title", "Unknown")
+
+   author_list = book.get("author_name", [])
+   author = ", ".join(author_list) if author_list else "Unknown"
+
+   year = book.get("first_publish_year")
+
+   cur.execute(
+     "INSERT INTO books VALUES (?, ?, ?)",
+     (title, author, year)
+   )
+
+con.commit()
+
+# Display stored book details
+cur.execute("SELECT * FROM books")
+
+result = cur.fetchall()
+
+for row in result:
+   print("Title:", row[0])
+   print("Author:", row[1])
+   print("Year:", row[2])
+   print("------------------")
+
+con.close()
